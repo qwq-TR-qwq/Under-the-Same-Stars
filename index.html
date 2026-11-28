@@ -27,7 +27,7 @@
 <link rel="dns-prefetch" href="https://open.bigmodel.cn">
 <link rel="dns-prefetch" href="https://dashscope.aliyuncs.com">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1314">
+<link rel="stylesheet" href="css/style.css?v=1315">
 </head>
 <body>
 
@@ -46,28 +46,33 @@
     <div class="site-links" id="siteLinks">
       <a data-view="home" class="on">首页</a>
       <div class="nav-group">
-        <button class="nav-drop-btn" type="button">认识与共情<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nav-drop-btn" type="button">我想了解<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-drop">
           <a data-view="science" role="button" tabindex="0">认识自闭症</a>
           <a data-view="myth" role="button" tabindex="0">辟谣专区</a>
           <a data-view="empathy" role="button" tabindex="0">共情体验</a>
           <a data-view="stories" role="button" tabindex="0">真实故事</a>
           <a data-view="gallery" role="button" tabindex="0">儿童作品展</a>
-          <a data-view="guide" role="button" tabindex="0">行动指南</a>
         </div>
       </div>
       <div class="nav-group">
-        <button class="nav-drop-btn" type="button">家庭与成长<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nav-drop-btn" type="button">我是家长或老师<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-drop">
           <a data-view="growth" role="button" tabindex="0">成长中心</a>
           <a data-view="toolkit" role="button" tabindex="0">AI 工具箱</a>
           <a data-view="family" role="button" tabindex="0">家庭支持与求助</a>
         </div>
       </div>
-      <a data-view="myself">给我自己</a>
       <div class="nav-group">
-        <button class="nav-drop-btn" type="button">参与与透明<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nav-drop-btn" type="button">我是谱系伙伴<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-drop">
+          <a data-view="myself" role="button" tabindex="0">给我自己</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button class="nav-drop-btn" type="button">我想出一份力<svg class="drop-caret" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-drop">
+          <a data-view="guide" role="button" tabindex="0">行动指南</a>
           <a data-view="action" role="button" tabindex="0">参与与行动</a>
           <a data-view="community" role="button" tabindex="0">社群与动态</a>
           <a data-view="impact" role="button" tabindex="0">成效透明</a>
@@ -679,8 +684,8 @@
         <div class="site-c"><b>无障碍优先</b><p>深/浅双主题正文对比度均 ≥ 4.5:1；8 个浮层统一焦点陷阱与 ESC 关闭；可一键减少动效、放大字号。</p><span class="star">人人可用</span></div>
       </div>
       <div class="site-ver">
-        <b>v13.2</b>
-        <span>26 个模块 · 14095 行代码（信息架构 v13.2 重组） · 零第三方运行时依赖 · 2026 年 11 月</span>
+        <b>v13.2.1</b>
+        <span>26 个模块 · 14095 行代码（使用者身份导航 v13.2.1） · 零第三方运行时依赖 · 2026 年 11 月</span>
         <em>完整架构与代码质量自检见《技术文档》第 3、8 章</em>
       </div>
     </div>
@@ -1477,7 +1482,7 @@
           <div class="ui-panel" style="height:auto; max-height:94%;">
             <div class="ui-head">
               <span class="quiz-flag">AI 对话</span>
-              <div class="ui-title">星语 · 真实大模型接入设置 <span style="font-size:12px; letter-spacing:1px; opacity:.55; font-weight:300">（代码版本 v13.2 · 若与此不一致说明浏览器缓存了旧页面，请强制刷新）</span></div>
+              <div class="ui-title">星语 · 真实大模型接入设置 <span style="font-size:12px; letter-spacing:1px; opacity:.55; font-weight:300">（代码版本 v13.2.1 · 若与此不一致说明浏览器缓存了旧页面，请强制刷新）</span></div>
               <button class="ui-close" id="aiMaskClose" type="button">‹ 关闭</button>
             </div>
             <div class="ui-body">
@@ -1702,33 +1707,33 @@
 <!-- AI 工具箱打印层（社交故事 / 视觉提示卡） -->
 <div id="toolkitPrint" aria-hidden="true"></div>
   <!-- JS 模块化：按功能拆分为独立文件（详见 js/ 目录），按依赖顺序加载 -->
-  <script src="others/js/00-boot.js?v=1314"></script>
-  <script src="others/js/01-book.js?v=1314"></script>
-  <script src="others/js/02-chat.js?v=1314"></script>
-  <script src="others/js/03-ai-core.js?v=1314"></script>
-  <script src="others/js/04-sensory.js?v=1314"></script>
-  <script src="others/js/05-tests-community.js?v=1314"></script>
-  <script src="others/js/06-site-shell.js?v=1314"></script>
-  <script src="others/js/data/stats.js?v=1314"></script>
-  <script src="others/js/07-nav-community.js?v=1314"></script>
-  <script src="others/js/08-policy.js?v=1314"></script>
-  <script src="others/js/09-voice.js?v=1314"></script>
-  <script src="others/js/10-family.js?v=1314"></script>
-  <script src="others/js/11-settings.js?v=1314"></script>
-  <script src="others/js/12-modal.js?v=1314"></script>
-  <script src="others/js/13-clinic.js?v=1314"></script>
-  <script src="others/js/14-safety.js?v=1314"></script>
-  <script src="others/js/15-misslog.js?v=1314"></script>
-  <script src="others/js/16-plan.js?v=1314"></script>
-  <script src="others/js/17-companion.js?v=1314"></script>
-  <script src="others/js/18-toolkit.js?v=1314"></script>
-  <script src="others/js/19-action.js?v=1314"></script>
-  <script src="others/js/20-empathy.js?v=1314"></script>
-  <script src="others/js/21-impact.js?v=1314"></script>
-  <script src="others/js/22-profile.js?v=1314"></script>
-  <script src="others/js/23-trust.js?v=1314"></script>
-  <script src="others/js/24-myself.js?v=1314"></script>
-  <script src="others/js/25-extras.js?v=1314"></script>
+  <script src="others/js/00-boot.js?v=1315"></script>
+  <script src="others/js/01-book.js?v=1315"></script>
+  <script src="others/js/02-chat.js?v=1315"></script>
+  <script src="others/js/03-ai-core.js?v=1315"></script>
+  <script src="others/js/04-sensory.js?v=1315"></script>
+  <script src="others/js/05-tests-community.js?v=1315"></script>
+  <script src="others/js/06-site-shell.js?v=1315"></script>
+  <script src="others/js/data/stats.js?v=1315"></script>
+  <script src="others/js/07-nav-community.js?v=1315"></script>
+  <script src="others/js/08-policy.js?v=1315"></script>
+  <script src="others/js/09-voice.js?v=1315"></script>
+  <script src="others/js/10-family.js?v=1315"></script>
+  <script src="others/js/11-settings.js?v=1315"></script>
+  <script src="others/js/12-modal.js?v=1315"></script>
+  <script src="others/js/13-clinic.js?v=1315"></script>
+  <script src="others/js/14-safety.js?v=1315"></script>
+  <script src="others/js/15-misslog.js?v=1315"></script>
+  <script src="others/js/16-plan.js?v=1315"></script>
+  <script src="others/js/17-companion.js?v=1315"></script>
+  <script src="others/js/18-toolkit.js?v=1315"></script>
+  <script src="others/js/19-action.js?v=1315"></script>
+  <script src="others/js/20-empathy.js?v=1315"></script>
+  <script src="others/js/21-impact.js?v=1315"></script>
+  <script src="others/js/22-profile.js?v=1315"></script>
+  <script src="others/js/23-trust.js?v=1315"></script>
+  <script src="others/js/24-myself.js?v=1315"></script>
+  <script src="others/js/25-extras.js?v=1315"></script>
 
 <!-- 短片已外置为 videos/ 下独立 mp4 文件 -->
 </body>

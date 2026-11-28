@@ -62,10 +62,10 @@ function startServer() {
   console.log('\n=== 0. 加载与模块 ===');
   const vInfo = await evalJS(`({ver:(document.querySelector('.site-ver b')||{}).textContent, navLinks:document.querySelectorAll('.site-links a[data-view]').length, views:document.querySelectorAll('.site-view[data-view]').length, scripts:document.querySelectorAll('script[src*="others/js/"]').length})`);
   console.log('  版本=' + vInfo.ver + ' 导航链接=' + vInfo.navLinks + ' 板块=' + vInfo.views + ' 脚本=' + vInfo.scripts);
-  check('版本 v13.2', vInfo.ver === 'v13.2', vInfo.ver);
+  check('版本 v13.2.1', vInfo.ver === 'v13.2.1', vInfo.ver);
   check('导航 16 入口（重组后）', vInfo.navLinks === 16, vInfo.navLinks);
   check('板块 15 个（合并后）', vInfo.views === 15, vInfo.views);
-  check('导航 4 个分组 + 给我自己顶级入口', await evalJS(`document.querySelectorAll('.site-links .nav-group').length`) === 4 && await evalJS(`!!document.querySelector('.site-links > a[data-view="myself"]')`));
+  check('导航 5 个身份分组 + 给我自己在「我是谱系伙伴」组内', await evalJS(`document.querySelectorAll('.site-links .nav-group').length`) === 5 && await evalJS(`!!document.querySelector('.site-links .nav-group .nav-drop a[data-view="myself"]')`));
   check('27 个脚本(26模块+stats)', vInfo.scripts === 27, vInfo.scripts);
   for (const f of ['__companion', '__toolkit', '__action', '__empathy', '__impact', '__plan', '__aiJSON', 'switchView',
                    '__profile', '__trust', '__myself', '__extras', '__selfMode']) {
