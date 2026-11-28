@@ -803,9 +803,7 @@
   // 首屏 AI 入口：评审打开首页即可一眼看到「AI 在场」，不必先翻两页
   var heroAiBtn = document.getElementById('heroAi');
   if(heroAiBtn){ heroAiBtn.addEventListener('click', function(e){ e.stopPropagation(); switchView('chat'); }, false); }
-  // 感官体验模拟按钮
-  var sensoryBtn = document.getElementById('sensoryBtn');
-  if(sensoryBtn){ sensoryBtn.addEventListener('click', function(e){ e.stopPropagation(); switchView('science'); setTimeout(function(){ if(typeof show==='function') show(10); }, 400); }, false); }
+  // 感官体验入口已统一收敛到「共情体验」板块（data-goto="empathy"），此处不再单独绑定
   chatSend.addEventListener('click', function(e){
     e.stopPropagation();
     if(chatting){ if(typeof window.__aiStop === 'function') window.__aiStop(); return; }   // 对话中：按钮变「停止」

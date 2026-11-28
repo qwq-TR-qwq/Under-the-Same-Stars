@@ -1,4 +1,4 @@
-// 汉堡菜单与导航分组下拉（桌面点击切换 + 移动端展开，v12.30 修复收不回）
+// 汉堡菜单与导航分组下拉（桌面点击/悬停 + 移开自动收起 + 移动端展开）
 (function(){
   var burger = document.getElementById('navBurger');
   var box = document.getElementById('siteLinks');
@@ -26,9 +26,18 @@
   box.querySelectorAll('.nav-drop a').forEach(function(a){
     a.addEventListener('click', closeGroups);
   });
-  // 鼠标离开分组后解除 hover 抑制
+  // 鼠标离开分组：解除 hover 抑制 + 桌面端延迟自动收起（无需再点其他位置）
+  // 延迟 160ms 是为跨过按钮与下拉之间的 8px 间隙；鼠标回到分组内则取消收起
   box.querySelectorAll('.nav-group').forEach(function(g){
-    g.addEventListener('mouseleave', function(){ g.classList.remove('sup'); });
+    var hideTimer = null;
+    g.addEventListener('mouseenter', function(){
+      if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+    });
+    g.addEventListener('mouseleave', function(){
+      g.classList.remove('sup');
+      if(!finePointer) return;
+      hideTimer = setTimeout(function(){ g.classList.remove('open'); }, 160);
+    });
   });
   // 点击导航以外区域：收起移动端面板与所有下拉
   // 用捕获阶段监听：品牌 logo / 跳转按钮等 stopPropagation 的元素也能触发收回（v12.30）
@@ -50,11 +59,11 @@ document.querySelectorAll('.site-brand, #siteBackMini').forEach(function(el){
     switchView('home');
   }, false);
 });
-// 首页板块卡片
+// 首页板块卡片（支持 growth#profile 形式直达合并板块内的子页签）
 document.querySelectorAll('.site-card[data-view]').forEach(function(c){
   c.addEventListener('click', function(e){
     if(e.target.closest('button')) return;
-    switchView(c.getAttribute('data-view'));
+    siteGo(c.getAttribute('data-view'));
   }, false);
 });
 // 板块内跳转按钮（data-goto）
@@ -304,12 +313,7 @@ function senseStopSound(){
   var sb = document.getElementById('senseSound');
   if(sb) sb.textContent = '开启模拟声音';
 }
-var senseOpen = document.getElementById('senseOpen');
-if(senseOpen){
-  senseOpen.addEventListener('click', function(){
-    switchView('science'); setTimeout(function(){ if(typeof show==='function') show(10); }, 400);
-  }, false);
-}
+// 感官体验入口已收敛到「共情体验」板块（20-empathy.js 的 data-act="open-sense"）
 var senseClose = document.getElementById('senseClose');
 if(senseClose){
   senseClose.addEventListener('click', function(){

@@ -16,6 +16,7 @@
     }
     if (mv === '0') document.documentElement.classList.add('motion-off');
     if (localStorage.getItem('xyn_theme') === 'light') document.documentElement.classList.add('theme-light');
+    if (localStorage.getItem('xyn_self_mode') === '1') document.documentElement.classList.add('myself-mode');
   } catch (e) {}
   try {
     if (localStorage.getItem('xyn_font') === 'lg') document.body.classList.add('a11y-lg');

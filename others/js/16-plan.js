@@ -356,6 +356,9 @@
     p.checks = p.checks || {};
     p.checks['d' + d] = !p.checks['d' + d];
     writeJSON(KEY, p);
+    if (p.checks['d' + d] && window.__profile && window.__profile.record) {
+      try { window.__profile.record('check', '一周计划第 ' + (d + 1) + ' 天完成打卡'); } catch (e) {}
+    }
     render();
   }
 

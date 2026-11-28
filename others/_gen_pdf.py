@@ -250,8 +250,8 @@ def render(blocks, out_path, title):
     print('PDF OK:', out_path, os.path.getsize(out_path), 'bytes')
 
 JOBS = [
-    ('html/作品介绍文档.html', 'others/作品介绍文档.pdf', '星夜入眠 · 作品介绍文档 v11.2'),
-    ('html/技术文档.html', 'others/技术文档.pdf', '星夜入眠 · 技术文档 v11.2'),
+    ('html/作品介绍文档.html', 'others/作品介绍文档.pdf', '星夜入眠 · 作品介绍文档 v13.0'),
+    ('html/技术文档.html', 'others/技术文档.pdf', '星夜入眠 · 技术文档 v13.0'),
 ]
 if __name__ == '__main__':
     for src, dst, title in JOBS:

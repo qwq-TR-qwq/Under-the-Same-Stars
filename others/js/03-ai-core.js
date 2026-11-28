@@ -116,18 +116,24 @@
   function isCrisis(text){ return CRISIS_PAT.test(String(text || '')); }
   // ===== Function Calling：大模型可调用的站内工具（OpenAI tools 协议） =====
   var AI_TOOLS = [
-    { type: 'function', function: { name: 'navigate_view', description: '当用户想前往网站某个板块、或需要站内功能入口时调用。可跳转板块：science(认识自闭症科普)、myth(辟谣专区)、guide(行动指南)、stories(真实故事)、gallery(儿童作品展)、family(家庭支持)、policy(政策与救助)、charity(公益参与)、community(家长互助社群/留言祝福/电子公益证书)、news(公益动态)、about(关于我们)、feedback(反馈支持)、home(首页)', parameters: { type: 'object', properties: { view: { type: 'string', description: '板块标识，见描述中的取值' }, reason: { type: 'string', description: '一句话说明为什么推荐该板块' } }, required: ['view'] } } },
+    { type: 'function', function: { name: 'navigate_view', description: '当用户想前往网站某个板块、或需要站内功能入口时调用。可跳转板块：science(认识自闭症科普)、myth(辟谣专区)、guide(行动指南)、stories(真实故事)、gallery(儿童作品展)、growth(成长中心：孩子画像/陪伴档案/成长档案包)、toolkit(AI 工具箱)、family(家庭支持/政策救助)、myself(给我本人)、action(参与与行动：行动打卡/公益参与)、community(社群与动态：留言祝福/电子公益证书/公益动态)、empathy(共情体验)、impact(成效透明)、about(关于我们)、feedback(反馈支持)、home(首页)', parameters: { type: 'object', properties: { view: { type: 'string', description: '板块标识，见描述中的取值' }, reason: { type: 'string', description: '一句话说明为什么推荐该板块' } }, required: ['view'] } } },
     { type: 'function', function: { name: 'search_knowledge', description: '检索本站自闭症科普知识库（权威科普条目）。当用户询问自闭症相关问题、需要站内资料佐证时调用', parameters: { type: 'object', properties: { query: { type: 'string', description: '检索关键词' } }, required: ['query'] } } },
     { type: 'function', function: { name: 'sensory_experience', description: '为用户打开"星星的视角"感官体验模拟（模拟自闭症儿童在商场等嘈杂环境中的真实感受）。当用户想亲身体验星星孩子的感官世界时调用', parameters: { type: 'object', properties: {} } } }
   ];
-  var VIEW_NAMES = { home: '首页', science: '认识自闭症', family: '家庭支持站', gallery: '儿童作品展', stories: '真实故事', charity: '公益参与', community: '互助社群', guide: '行动指南', myth: '辟谣专区', policy: '政策救助', news: '公益动态', about: '关于我们', feedback: '反馈支持' };
+  var VIEW_NAMES = { home: '首页', science: '认识自闭症', family: '家庭支持与求助', gallery: '儿童作品展', stories: '真实故事', community: '社群与动态', guide: '行动指南', myth: '辟谣专区', growth: '成长中心', toolkit: 'AI 工具箱', action: '参与与行动', empathy: '共情体验', impact: '成效透明', myself: '给我自己', about: '关于我们', feedback: '反馈支持' };
+  // 仅当视图默认页签不是第一个时才需要；growth 默认即画像页。family/action 的子页签
+  // 由关键词意图（TOOLS 的 tab 字段）显式指定，避免 navigate_view 误跳政策/公益页签
+  var VIEW_TABS = { growth: 'profile' };
   // 工具名 → 面向用户的动作名（气泡内 chip 展示用）
   var TOOL_LABELS = { navigate_view: '站内导航', search_knowledge: '知识库检索', sensory_experience: '感官体验模拟' };
   function execTool(name, args){
     if(name === 'navigate_view'){
       var view = (args && args.view) || 'home';
       if(!VIEW_NAMES[view]) view = 'home';
-      return { text: '已为用户准备好前往「' + VIEW_NAMES[view] + '」的入口按钮，请在回复末尾自然地提示用户点击按钮前往。', button: { view: view, label: '去「' + VIEW_NAMES[view] + '」看看' }, brief: '前往「' + VIEW_NAMES[view] + '」' };
+      var tab = VIEW_TABS[view] || '';
+      var btn = { view: view, label: '去「' + VIEW_NAMES[view] + '」看看' };
+      if(tab) btn.tab = tab;
+      return { text: '已为用户准备好前往「' + VIEW_NAMES[view] + '」的入口按钮，请在回复末尾自然地提示用户点击按钮前往。', button: btn, brief: '前往「' + VIEW_NAMES[view] + '」' };
     }
     if(name === 'search_knowledge'){
       var hits = searchKB((args && args.query) || _lastUserText);
@@ -145,6 +151,7 @@
     // 看图轮次不注入知识库：按文字检索出来的条目跟图片无关，会误导模型、也会挂出错误"依据"
     var sys = SYSTEM_PROMPT + (_lastReq && _lastReq.image ? '' : ragContext(_lastUserText));
     var msgs = [{ role: 'system', content: sys }];
+    if(window.__profile && window.__profile.inject) msgs = window.__profile.inject(msgs);
     // 当前模型不支持看图时，历史里的图片自动降级为文字占位——否则会随每一轮请求反复触发 400
     // 判定须与 aiChat 预检一致（vision !== null）：custom 的 vision 是空串（由用户填的模型决定），不能按 truthy 误判为不支持
     var canSee = !!(AI_PROVIDERS[aiCfg.provider] && AI_PROVIDERS[aiCfg.provider].vision !== null);
@@ -395,6 +402,7 @@
       e.stopPropagation();
       if(btnCfg.sensory){ if(typeof startSensorySim === 'function') startSensorySim(); return; }
       if(typeof switchView === 'function') switchView(btnCfg.view);
+      if(btnCfg.tab && window.__gotoTab) window.__gotoTab(btnCfg.view, btnCfg.tab);
     }, false);
     bubble.appendChild(b);
   }
@@ -602,6 +610,12 @@
     saveHistory();
     var hits = (opts.cites === false) ? [] : (_lastHits || []);
     var regenCb = opts.noRegen ? null : function(){ regenLast(); };
+    // v13.1 可信度分级：把来源与边界随每条 AI 回复一起呈现（命中知识库 / 本地兜底 / AI 生成 / 需专业评估）
+    var trustOpts = null;
+    if (opts.trust !== false && window.__trust) {
+      trustOpts = { text: reply, hits: hits, offline: !!opts.offline };
+      if (opts.trust === 'medical' || opts.trust === 'grounded' || opts.trust === 'local') trustOpts.force = opts.trust;
+    }
     if(opts.streamed && think && think._streamed && think.parentNode){
       // 流式输出：原位收尾，不重复打字机
       think.className = 'msg bot';
@@ -618,6 +632,7 @@
         addMsgActs(bubble, reply, regenCb);
       }
       addTTSBtn(bubble, reply);
+      if (trustOpts && bubble && window.__trust.append) window.__trust.append(bubble, trustOpts);
       scrollMsgs();
     } else {
       if(think && think.parentNode) think.parentNode.removeChild(think);
@@ -627,6 +642,7 @@
           if(t2 && hits.length) t2.innerHTML = citeHTML(reply, hits);
           addCiteStrip(bubbleEl, hits);
           addMsgActs(bubbleEl, reply, regenCb);
+          if (trustOpts && window.__trust.append) window.__trust.append(bubbleEl, trustOpts);
         }
       });
     }
@@ -656,23 +672,23 @@
       var shown = String(received || '').replace(/^\s+|\s+$/g, '');
       var streamed = !!(shown && think && think._streamed && think.parentNode);
       var body = shown ? (shown + '\n\n（已停止生成）') : '（已停止生成，这条还没开始输出。可以点下方「重新生成」再试一次。）';
-      finishReply(think, body, '', { streamed: streamed, cites: !!shown });
+      finishReply(think, body, '', { streamed: streamed, cites: !!shown, trust: false });
       STOPPED = false;
     }
     // AI 安全兜底：危机干预优先于一切常规回复
     if(window.__safety && window.__safety.check(text) === 'self' && !imageDataUrl){
-      finishReply(think, CRISIS_REPLY, '');
+      finishReply(think, CRISIS_REPLY, '', { trust: 'medical' });
       return;
     }
     // 家长专区（自闭症家庭专项）：命中专项知识库时由审核过的内容统一应答。
     // 医疗康复类表述需要准确边界，交给模型自由发挥风险更高；未命中才走大模型。
     if(!imageDataUrl && typeof window.__familyAnswer === 'function'){
       var famAns = window.__familyAnswer(text);
-      if(famAns){ finishReply(think, famAns, ''); return; }
+      if(famAns){ finishReply(think, famAns, '', { trust: 'grounded' }); return; }
     }
     // 多模态：检查当前服务商是否支持看图（custom 由用户填的模型决定，模型名含 vl/vision 即视为支持）
     if(imageDataUrl && !(function(){ var pv = AI_PROVIDERS[aiCfg.provider]; return pv && pv.vision !== null; })()){
-      finishReply(think, '当前服务商（' + aiModeName() + '）暂不支持图片理解。可以点右上角 ⚙ 设置，切换到「通义千问」（有免费额度，且浏览器可直连），我就能看图啦～', '');
+      finishReply(think, '当前服务商（' + aiModeName() + '）暂不支持图片理解。可以点右上角 ⚙ 设置，切换到「通义千问」（有免费额度，且浏览器可直连），我就能看图啦～', '', { trust: false });
       return;
     }
     if(imageDataUrl && aiCfg.provider !== 'pollinations' && aiCfg.provider !== 'custom' && !/(v|vl|vision|4o)/i.test(aiCfg.model)){
@@ -690,11 +706,11 @@
         var imgTip = '抱歉，这张图片我这边没能看到内容（' + whyImg + '）。\n'
           + '有两个办法：① 点右上角 ⚙ 设置，把服务商换成「通义千问」——它支持看图，浏览器直连、有免费额度，换好后再发一次这张图；'
           + '② 或者直接用文字告诉我图里是什么、想让我帮你看哪一部分，我照样能陪你聊。';
-        finishReply(think, imgTip, '', { cites: false });
+        finishReply(think, imgTip, '', { cites: false, trust: false });
         return;
       }
       var kwTool = detectTool(text);
-      var kwBtns = kwTool ? [{ view: kwTool.view, label: '去「' + (VIEW_NAMES[kwTool.view] || kwTool.name) + '」看看' }] : null;
+      var kwBtns = kwTool ? [{ view: kwTool.view, tab: kwTool.tab || '', label: '去「' + (VIEW_NAMES[kwTool.view] || kwTool.name) + '」看看' }] : null;
       var body = addFollowup(replyFor(text));
       if(typeof _replyUncovered !== 'undefined' && _replyUncovered) body += aiUpsellNote();
       // 降级时说明具体原因（超时/跨域/限流/额度），不暴露 Key 与接口细节
@@ -704,7 +720,7 @@
       } else if(aiCfg.enabled && aiKeyOk()){
         note = '〔AI 接口暂时不可用，已切换本地知识库应答〕\n';
       }
-      finishReply(think, body, note, { buttons: kwBtns });
+      finishReply(think, body, note, { buttons: kwBtns, offline: true });
     };
     if(!(aiCfg.enabled && aiKeyOk())){ localFallback(); return; }
     if(typeof navigator !== 'undefined' && navigator.onLine === false){ localFallback(); return; }
@@ -738,7 +754,7 @@
       var kwBtns = pendingButtons.slice();
       if(!imageDataUrl && aiCfg.provider === 'pollinations'){
         var kwTool = detectTool(text);
-        if(kwTool) kwBtns.push({ view: kwTool.view, label: '去「' + (VIEW_NAMES[kwTool.view] || kwTool.name) + '」看看' });
+        if(kwTool) kwBtns.push({ view: kwTool.view, tab: kwTool.tab || '', label: '去「' + (VIEW_NAMES[kwTool.view] || kwTool.name) + '」看看' });
       }
       finishReply(think, content, '', { streamed: true, buttons: kwBtns });
     }, function(err){
@@ -811,6 +827,7 @@
     return !!aiKeyOk();
   };
   window.__aiJSON = function(messages, cb){
+    if(window.__profile && window.__profile.inject) messages = window.__profile.inject(messages);
     if(!window.__aiReady()){ cb(null, 'offline'); return; }
     var acc = '';
     callAI(messages, function(content){
@@ -929,10 +946,11 @@
     { name:'留言祝福墙', keys:['留言','祝福','写一句','寄语','送祝福'], view:'community' },
     { name:'电子公益证书', keys:['证书','打卡','完成学习','领证','电子证书'], view:'community' },
     { name:'辟谣专区', keys:['误区','谣言','辟谣','偏见','真的吗','是不是真的'], view:'myth' },
-    { name:'政策与救助', keys:['政策','补助','补贴','福利','残联','机构','去哪里','哪里医院','哪里评估'], view:'policy' },
+    { name:'政策与救助', keys:['政策','补助','补贴','福利','残联','机构','去哪里','哪里医院','哪里评估'], view:'family', tab:'policy' },
     { name:'真实故事', keys:['故事','案例','真实','家庭日常','他们的一天'], view:'stories' },
     { name:'儿童作品展', keys:['画展','作品','画画','绘画','艺术作品'], view:'gallery' },
-    { name:'公益参与', keys:['志愿者','参与公益','捐款','公益活动'], view:'charity' },
+    { name:'公益参与', keys:['志愿者','参与公益','捐款','公益活动'], view:'action', tab:'charity' },
+    { name:'成长中心', keys:['孩子画像','画像','陪伴档案','成长档案','长期记忆','记得孩子'], view:'growth', tab:'profile' },
     { name:'家庭支持站', keys:['家长怎么办','家庭','压力大','妈妈','家人怎么帮'], view:'family' },
     { name:'行动指南', keys:['怎么相处','如何相处','陪伴','沟通','公共场合遇到'], view:'guide' }
   ];

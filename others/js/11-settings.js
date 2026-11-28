@@ -74,6 +74,20 @@
     if (!silent) toast(lg ? '已切换为大字模式：正文与标题整体放大 🔍' : '已恢复标准字号');
   }
 
+  /* ================= 3.5 阅读视角（标准 / 给我自己） =================
+   * 「给我自己」：第一人称、可预期、低刺激。切到 html.myself-mode，
+   * 由 CSS 统一降低装饰动效、放大行距与可点击区域；AI 侧由 22-profile.js
+   * 的 systemPrompt() 读取同名 class，改用第一人称、去比喻、先说结论。
+   */
+  function isSelf() { return root.classList.contains('myself-mode'); }
+  function applySelf(on, silent) {
+    root.classList.toggle('myself-mode', !!on);
+    store('xyn_self_mode', on ? '1' : '0');
+    paintSeg('segSelf', on ? 'self' : 'std');
+    document.dispatchEvent(new CustomEvent('self:change', { detail: { on: !!on } }));
+    if (!silent) toast(on ? '已切换到「给我自己」：内容更直接、动效更少，按你舒服的节奏来' : '已恢复标准视角');
+  }
+
   /* ================= 4. 背景音乐（与书页音乐按钮同步） ================= */
   function musicBtn() { return document.getElementById('musicBtn'); }
   function isMusicOn() {
@@ -114,6 +128,7 @@
     paintSeg('segMotion', isMotionOff() ? 'off' : 'on');
     paintSeg('segFont', isLgFont() ? 'lg' : 'std');
     paintSeg('segMusic', isMusicOn() ? 'on' : 'off');
+    paintSeg('segSelf', isSelf() ? 'self' : 'std');
   }
 
   function bindSeg(id, fn) {
@@ -147,6 +162,7 @@
     bindSeg('segMotion', function (v) { if ((v === 'off') !== isMotionOff()) applyMotion(v === 'on', false); });
     bindSeg('segFont', function (v) { if ((v === 'lg') !== isLgFont()) applyFont(v === 'lg', false); });
     bindSeg('segMusic', function (v) { if ((v === 'on') !== isMusicOn()) applyMusic(v === 'on', false); });
+    bindSeg('segSelf', function (v) { if ((v === 'self') !== isSelf()) applySelf(v === 'self', false); });
 
     // 音乐状态可能被书页按钮直接改变：面板打开时以按钮实际状态为准
     document.addEventListener('motion:change', function () { if (mask && mask.classList.contains('open')) paintAll(); }, false);
@@ -179,6 +195,11 @@
     isLight: isLight,
     set: function (light) { applyTheme(!!light, true); },
     toggle: function () { applyTheme(!isLight(), false); }
+  };
+  window.__selfMode = {
+    isOn: isSelf,
+    set: function (on) { applySelf(!!on, true); },
+    toggle: function () { applySelf(!isSelf(), false); }
   };
   window.__set = { open: openPanel, close: closePanel };
 })();
