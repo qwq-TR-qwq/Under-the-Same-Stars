@@ -200,19 +200,46 @@
   }
 
   // —— 打开 / 关闭清单浮层 ——
+  // 浮层原本嵌在隐藏的聊天面板 section.chat-page 内（display:none）。
+  // 从「AI 工具箱」等板块外部打开时，直接 add('open') 会因祖先 display:none 而宽高为 0、看不见。
+  // 因此打开时把浮层临时提升到 body 并改 position:fixed，关闭后再移回原位。
+  var maskHome = mask.parentNode;
+  var maskNext = mask.nextSibling;
+  var lifted = false;
+  function lift(){
+    if(lifted) return;
+    try{ document.body.appendChild(mask); mask.style.position='fixed'; mask.style.zIndex='99990'; lifted=true; }catch(e){}
+  }
+  function unlift(){
+    if(!lifted) return;
+    try{
+      mask.style.position=''; mask.style.zIndex='';
+      if(maskHome) maskHome.insertBefore(mask, maskNext);
+      lifted=false;
+    }catch(e){}
+  }
+  function openMask(){
+    lift();
+    render();
+    mask.classList.add('open');
+  }
+  function closeMask(){
+    mask.classList.remove('open');
+    unlift();
+  }
   var openBtn = document.getElementById('clinicOpen');
   var closeBtn = document.getElementById('clinicClose');
   if (openBtn) {
     openBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      render();
-      mask.classList.add('open');
+      openMask();
     }, false);
   }
   if (closeBtn) {
-    closeBtn.addEventListener('click', function (e) { e.stopPropagation(); mask.classList.remove('open'); }, false);
+    closeBtn.addEventListener('click', function (e) { e.stopPropagation(); closeMask(); }, false);
   }
-  mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('open'); }, false);
+  mask.addEventListener('click', function (e) { if (e.target === mask) closeMask(); }, false);
+  window.__clinic = { open: openMask, close: closeMask };
 
   var makeBtn = document.getElementById('clMake');
   if (makeBtn) makeBtn.addEventListener('click', function (e) { e.stopPropagation(); showPrint(); }, false);

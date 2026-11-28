@@ -242,8 +242,9 @@
       if (i >= 0 && i < list.length) { list.splice(i, 1); write(K_ABC, list); renderABC(); }
     }
     else if (act === 'open-clinic') {
-      var btn = document.getElementById('clinicOpen');
-      if (btn) btn.click();
+      // 直接调用公开方法；浮层会被提升到 body 显示，避免被隐藏的聊天面板容器压成 0 尺寸
+      if (window.__clinic && window.__clinic.open) window.__clinic.open();
+      else { var btn = document.getElementById('clinicOpen'); if (btn) btn.click(); }
     }
   });
 
