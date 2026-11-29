@@ -3376,3 +3376,10 @@ html.theme-light .pane-intro{ color:#5a6488; }
   .sec-tabs{ display:none !important; }
   .sec-pane[hidden]{ display:block !important; } /* 打印时输出合并板块全部内容 */
 }
+
+/* ---- 10. 原生 select 下拉弹层 option 配色（修复白底白字不可见） ---- */
+/* 深色主题下 select 文字为浅色，但原生弹出列表默认白底，须显式给 option 上深底浅字 */
+select option{ color:#d3dbf2; background:#141c3a; }
+select optgroup{ color:#a9bbe6; background:#141c3a; }
+html.theme-light select option{ color:#2b3050; background:#fff; }
+html.theme-light select optgroup{ color:#5a6488; background:#fff; }
