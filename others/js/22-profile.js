@@ -248,11 +248,24 @@
       }
       return b;
     }
-    // 查看模式：默认当前画像，也可选中某次历史
-    var data = cur, sub = '当前生效的画像';
-    if(pfvSel >= 0 && pfvSel < h.length){ data = h[pfvSel].data; sub = '第 ' + (pfvSel+1) + ' 次 · ' + h[pfvSel].note + ' · ' + fmtDay(h[pfvSel].at); }
+    // 查看模式：默认当前画像，也可选中某次历史；选中历史时与上一版对比，标注变化（与成长轨迹一致）
+    var data = cur, sub = '当前生效的画像', cmp = null;
+    if(pfvSel >= 0 && pfvSel < h.length){
+      data = h[pfvSel].data;
+      sub = '第 ' + (pfvSel+1) + ' 次 · ' + h[pfvSel].note + ' · ' + fmtDay(h[pfvSel].at);
+      if(pfvSel > 0) cmp = h[pfvSel-1].data;
+    }
     var b2 = '<h1>孩子画像</h1><p class="pfv-lead">' + esc(sub) + '</p>';
-    b2 += '<div class="pfv-paper-card">' + fieldsHTML(data) + '</div>';
+    if(cmp){
+      var nNew = 0, nChg = 0;
+      for(var k=0;k<FIELDS.length;k++){
+        var vv = String(data[FIELDS[k].id] || '').trim();
+        var pp = String((cmp || {})[FIELDS[k].id] || '').trim();
+        if(vv && !pp) nNew++; else if(vv && pp && vv !== pp) nChg++;
+      }
+      b2 += '<p class="pfv-lead">与上一版（第 ' + pfvSel + ' 次 · ' + esc(fmtDay(h[pfvSel-1].at)) + '）相比：新增 ' + nNew + ' 项 · 有更新 ' + nChg + ' 项，已在下方逐条标注。</p>';
+    }
+    b2 += '<div class="pfv-paper-card">' + fieldsHTML(data, cmp) + '</div>';
     return b2;
   }
   function paintView(){
