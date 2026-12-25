@@ -1543,6 +1543,12 @@ a.pl-card:hover b{ color:#fff6d8; }
 .site-quick .q-ic{ font-size:28px; line-height:1; color:var(--star); }
 .site-quick .q-card b{ display:block; margin-top:12px; font-size:19px; letter-spacing:3px; color:#fff; font-weight:500; }
 .site-quick .q-card p{ margin:10px auto 18px; font-size:14px; font-weight:300; line-height:1.85; color:#9fb0e0; max-width:280px; }
+/* 首页本人视角轻入口（与身份导航分工：导航管身份，首页管场景） */
+.self-strip{ max-width:1100px; margin:18px auto 0; padding:14px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px 20px; text-align:center; background:rgba(154,132,255,.08); border:1px solid rgba(154,132,255,.28); border-radius:14px; }
+.self-strip span{ font-size:14px; font-weight:300; letter-spacing:1px; color:#c6b8ff; }
+.self-strip .film-btn{ padding:9px 22px; font-size:13px; }
+html.theme-light .self-strip{ background:rgba(122,96,220,.06); border-color:rgba(122,96,220,.25); }
+html.theme-light .self-strip span{ color:#5a4ba0; }
 
 /* 行动指南 · 人群标签与体验按钮 */
 .guide-tag{ margin:6px 0 16px; font-size:13px; letter-spacing:3px; color:var(--star); }

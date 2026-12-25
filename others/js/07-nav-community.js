@@ -457,7 +457,17 @@ mwRender();
       var mark = cnt[n2].kind === 'estimate' ? '*' : '';
       ctx.fillText(cnt[n2].v+mark, x(yrs[n2]), yN(cnt[n2].v)-12);
     }
-    // 患病率：各点口径不同，只画散点不连线
+    // 患病率：各点口径不同，虚线仅示意各来源数值，不可直接比较趋势
+    if(rate.length > 1){
+      var rateOrdered = rate.slice().sort(function(a,b){ return a.year - b.year; });
+      ctx.save(); ctx.setLineDash([6,5]); ctx.strokeStyle='#7fb3ff'; ctx.lineWidth=1.8;
+      ctx.beginPath();
+      for(var r0=0;r0<rateOrdered.length;r0++){
+        if(r0===0) ctx.moveTo(x(rateOrdered[r0].year), yP(rateOrdered[r0].v));
+        else ctx.lineTo(x(rateOrdered[r0].year), yP(rateOrdered[r0].v));
+      }
+      ctx.stroke(); ctx.restore();
+    }
     for(var p=0;p<rate.length;p++){
       var isHP = (hoverKey === 'r'+p);
       ctx.beginPath(); ctx.arc(x(rate[p].year),yP(rate[p].v), isHP?8:4.5, 0, 7);
@@ -471,9 +481,9 @@ mwRender();
     ctx.strokeStyle='#ffd98a'; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.moveTo(padL+8, 14); ctx.lineTo(padL+30, 14); ctx.stroke();
     ctx.fillStyle='#ffd98a'; ctx.fillText('中国患者人数（左轴）', padL+36, 17);
-    ctx.strokeStyle='#7fb3ff';
-    ctx.beginPath(); ctx.moveTo(padL+8, 30); ctx.lineTo(padL+30, 30); ctx.stroke();
-    ctx.fillStyle='#7fb3ff'; ctx.fillText('儿童患病率（右轴·各点口径不同，未连线）', padL+36, 33);
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#7fb3ff'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(padL+8, 30); ctx.lineTo(padL+30, 30); ctx.stroke(); ctx.restore();
+    ctx.fillStyle='#7fb3ff'; ctx.fillText('儿童患病率（右轴·虚线示意，口径不同不可比较趋势）', padL+36, 33);
     ctx.fillStyle=P.note; ctx.fillText('* 中间年份为按公开增速估算', W-padR, 17);
     cv._legend = [ {y:14, type:'num'}, {y:30, type:'pre'} ];
 
@@ -646,7 +656,7 @@ mwRender();
       list.innerHTML = html;
     }
     if(el('dashSrcCount')) el('dashSrcCount').textContent = (D.sources || []).length;
-    if(el('capTrend')) el('capTrend').textContent = '人数 6 个数据点（首末为发布值，中间为估算）· 患病率 3 个口径点，未连线';
+    if(el('capTrend')) el('capTrend').textContent = '人数 6 个数据点（首末为发布值，中间为估算）· 患病率 3 个口径点（口径不同，虚线示意，不可比较趋势）';
     if(el('capCountry')) el('capCountry').textContent = '含全球约 6700 万（WHO）对照，「其他国家」为差额推算';
     if(el('capAge')) el('capAge').textContent = '按 14 岁以下约 500 万（人民日报·民生周刊 2025）拆分示意';
   }
