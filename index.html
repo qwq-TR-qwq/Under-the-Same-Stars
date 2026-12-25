@@ -27,7 +27,7 @@
 <link rel="dns-prefetch" href="https://open.bigmodel.cn">
 <link rel="dns-prefetch" href="https://dashscope.aliyuncs.com">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1320">
+<link rel="stylesheet" href="css/style.css?v=1321">
 </head>
 <body>
 
@@ -754,10 +754,10 @@
       <p>把"知道"变成"能用"。家长与特教老师可以直接生成社交故事、视觉提示卡、行为记录表与就医准备单——打印出来，就能用起来。</p>
     </div>
     <div class="tk-tabs" role="tablist" aria-label="工具选择">
-      <button class="tk-tab on" data-tab="story" role="tab" type="button">社交故事</button>
-      <button class="tk-tab" data-tab="visual" role="tab" type="button">视觉提示卡</button>
-      <button class="tk-tab" data-tab="abc" role="tab" type="button">行为记录表</button>
-      <button class="tk-tab" data-tab="clinic" role="tab" type="button">就医准备单</button>
+      <button class="tk-tab on" data-tab="story" role="tab" aria-selected="true" type="button">社交故事</button>
+      <button class="tk-tab" data-tab="visual" role="tab" aria-selected="false" type="button">视觉提示卡</button>
+      <button class="tk-tab" data-tab="abc" role="tab" aria-selected="false" type="button">行为记录表</button>
+      <button class="tk-tab" data-tab="clinic" role="tab" aria-selected="false" type="button">就医准备单</button>
     </div>
     <div id="toolBody">
       <div id="tkStory">
@@ -917,13 +917,23 @@
       <p>真正的理解，从试着站在对方的位置开始。用几十秒感受一次"感官过载"，再留下一句你的感受。</p>
     </div>
     <div id="empathyBody">
-    <div class="site-block" style="text-align:center;">
+    <div class="site-block">
       <div class="emp-intro">
-        <div class="emp-intro-ic" aria-hidden="true">🌌</div>
-        <h4>走近星星的世界</h4>
-        <p>商场广播、闪烁灯光、拥挤人潮……对很多自闭症孩子来说，普通环境可能是刺眼、嘈杂、不断被打断的。点下面的按钮，体验一次他们的感受。</p>
-        <button class="comp-primary" data-act="open-sense" type="button">进入星星的视角</button>
-        <p class="sense-caution">体验含闪烁画面与模拟噪声；有光敏性癫痫病史、眩晕或不适者请勿参与。</p>
+        <div class="emp-intro-copy">
+          <span class="emp-intro-tag">感官过载体验 · 约 30 秒</span>
+          <h4>走近星星的世界</h4>
+          <p>商场广播、闪烁灯光、拥挤人潮……对很多自闭症孩子来说，普通环境可能是刺眼、嘈杂、不断被打断的。换个视角，就能多一分理解。</p>
+          <ul class="emp-senses">
+            <li>突如其来的广播声</li>
+            <li>让人目眩的灯光</li>
+            <li>拥挤而难以预测的人潮</li>
+          </ul>
+        </div>
+        <div class="emp-intro-act">
+          <p class="emp-intro-kicker">准备好，试着感受一次</p>
+          <button class="comp-primary" data-act="open-sense" type="button">进入星星的视角</button>
+          <p class="sense-caution">体验含闪烁画面与模拟噪声；有光敏性癫痫病史、眩晕或不适者请勿参与。</p>
+        </div>
       </div>
     </div>
     <div class="site-block">
@@ -1693,33 +1703,33 @@
 <!-- AI 工具箱打印层（社交故事 / 视觉提示卡） -->
 <div id="toolkitPrint" aria-hidden="true"></div>
   <!-- JS 模块化：按功能拆分为独立文件（详见 js/ 目录），按依赖顺序加载 -->
-  <script src="others/js/00-boot.js?v=1320"></script>
-  <script src="others/js/01-book.js?v=1320"></script>
-  <script src="others/js/02-chat.js?v=1320"></script>
-  <script src="others/js/03-ai-core.js?v=1320"></script>
-  <script src="others/js/04-sensory.js?v=1320"></script>
-  <script src="others/js/05-tests-community.js?v=1320"></script>
-  <script src="others/js/06-site-shell.js?v=1320"></script>
-  <script src="others/js/data/stats.js?v=1320"></script>
-  <script src="others/js/07-nav-community.js?v=1320"></script>
-  <script src="others/js/08-policy.js?v=1320"></script>
-  <script src="others/js/09-voice.js?v=1320"></script>
-  <script src="others/js/10-family.js?v=1320"></script>
-  <script src="others/js/11-settings.js?v=1320"></script>
-  <script src="others/js/12-modal.js?v=1320"></script>
-  <script src="others/js/13-clinic.js?v=1320"></script>
-  <script src="others/js/14-safety.js?v=1320"></script>
-  <script src="others/js/15-misslog.js?v=1320"></script>
-  <script src="others/js/16-plan.js?v=1320"></script>
-  <script src="others/js/17-companion.js?v=1320"></script>
-  <script src="others/js/18-toolkit.js?v=1320"></script>
-  <script src="others/js/19-action.js?v=1320"></script>
-  <script src="others/js/20-empathy.js?v=1320"></script>
-  <script src="others/js/21-impact.js?v=1320"></script>
-  <script src="others/js/22-profile.js?v=1320"></script>
-  <script src="others/js/23-trust.js?v=1320"></script>
-  <script src="others/js/24-myself.js?v=1320"></script>
-  <script src="others/js/25-extras.js?v=1320"></script>
+  <script src="others/js/00-boot.js?v=1321"></script>
+  <script src="others/js/01-book.js?v=1321"></script>
+  <script src="others/js/02-chat.js?v=1321"></script>
+  <script src="others/js/03-ai-core.js?v=1321"></script>
+  <script src="others/js/04-sensory.js?v=1321"></script>
+  <script src="others/js/05-tests-community.js?v=1321"></script>
+  <script src="others/js/06-site-shell.js?v=1321"></script>
+  <script src="others/js/data/stats.js?v=1321"></script>
+  <script src="others/js/07-nav-community.js?v=1321"></script>
+  <script src="others/js/08-policy.js?v=1321"></script>
+  <script src="others/js/09-voice.js?v=1321"></script>
+  <script src="others/js/10-family.js?v=1321"></script>
+  <script src="others/js/11-settings.js?v=1321"></script>
+  <script src="others/js/12-modal.js?v=1321"></script>
+  <script src="others/js/13-clinic.js?v=1321"></script>
+  <script src="others/js/14-safety.js?v=1321"></script>
+  <script src="others/js/15-misslog.js?v=1321"></script>
+  <script src="others/js/16-plan.js?v=1321"></script>
+  <script src="others/js/17-companion.js?v=1321"></script>
+  <script src="others/js/18-toolkit.js?v=1321"></script>
+  <script src="others/js/19-action.js?v=1321"></script>
+  <script src="others/js/20-empathy.js?v=1321"></script>
+  <script src="others/js/21-impact.js?v=1321"></script>
+  <script src="others/js/22-profile.js?v=1321"></script>
+  <script src="others/js/23-trust.js?v=1321"></script>
+  <script src="others/js/24-myself.js?v=1321"></script>
+  <script src="others/js/25-extras.js?v=1321"></script>
 
 <!-- 短片已外置为 videos/ 下独立 mp4 文件 -->
 </body>

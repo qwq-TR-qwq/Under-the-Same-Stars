@@ -43,14 +43,117 @@
       offline: true
     };
   }
+  var VISUAL_KITS = [
+    { k: /洗手|冲手|肥皂|泡沫/, steps: ['打开水龙头，把手淋湿', '挤一点肥皂，搓出泡泡', '搓搓手心、手背和手指', '用清水把泡泡冲干净', '用毛巾把手擦干', '关好水龙头，完成啦'] },
+    { k: /刷牙|牙膏|牙刷|牙齿/, steps: ['拿好牙刷，挤上牙膏', '先用清水沾湿牙刷', '刷上面一排牙齿', '再刷下面一排牙齿', '漱漱口，把泡泡吐掉', '把牙刷放回杯子里'] },
+    { k: /洗脸|毛巾|擦脸/, steps: ['把毛巾用水浸湿', '轻轻擦擦脸和额头', '擦擦鼻子和下巴', '把毛巾拧干', '把毛巾挂回原处', '照照镜子，真干净'] },
+    { k: /书包|整理|收拾|收纳/, steps: ['把桌上的东西拿下来', '把书和本子放整齐', '装进书包的大口袋', '把文具放进小口袋', '拉好书包拉链', '把书包放到固定位置'] },
+    { k: /睡觉|上床|床|午睡/, steps: ['把玩具放回原位', '换上舒服的睡衣', '躺到小床上盖好被子', '调暗房间里的灯', '安静地听一个故事', '闭上眼睛，晚安'] },
+    { k: /吃饭|吃饭|饭|勺|碗|点心/, steps: ['洗干净小手', '坐到餐桌旁', '拿好碗和勺子', '一口一口慢慢吃', '吃完后擦擦嘴', '把碗勺放进水池'] },
+    { k: /上厕所|厕所|马桶|小便|大便/, steps: '走进卫生间|关好门|把裤子拉下来|坐在马桶上|用纸擦干净|提好裤子并冲水|洗洗手'.split('|') },
+    { k: /穿衣|穿鞋|穿袜|衣服|鞋子|外套/, steps: ['把衣服拿在手里', '先穿一只袖子', '再穿另一只袖子', '扣好扣子或拉好拉链', '穿好鞋子并粘好搭扣', '照照镜子，穿整齐啦'] },
+    { k: /出门|去学校|上学|公园/, steps: ['整理好要带的东西', '穿上外套和鞋子', '和大人牵好手', '走到门口拿好钥匙', '慢慢走，注意看路', '到了目的地说一声'] }
+  ];
   function localVisual(act) {
     act = act || '刷牙';
+    var kit = null;
+    for (var i = 0; i < VISUAL_KITS.length; i++) {
+      if (VISUAL_KITS[i].k.test(act)) { kit = VISUAL_KITS[i]; break; }
+    }
     return {
       title: act + ' · 步骤图卡',
-      steps: ['准备好需要的东西', '走到固定的位置', '完成第一步', '完成第二步', '检查是否完成', '收好东西并结束'],
-      tip: '每个步骤配一张简单图片，按顺序贴在孩子能看见的地方；完成一步就打一个勾。',
+      steps: kit ? kit.steps.slice() : ['准备好需要的东西', '走到固定的位置', '完成第一步', '完成第二步', '检查是否完成', '收好东西并结束'],
+      tip: '每个步骤都配有图片，按顺序贴在孩子能看见的地方；完成一步就打一个勾。',
       offline: true
     };
+  }
+
+  /* ---------- 视觉提示卡：儿童友好步骤插画（纯本地 SVG，离线可用） ---------- */
+  function svgWrap(inner) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="步骤插画">' +
+      '<rect x="2" y="2" width="76" height="76" rx="16" fill="#FFF4D2"/>' + inner + '</svg>';
+  }
+  function pickArt(s) {
+    var art = '';
+    if (/完成|好啦|结束|检查|打勾|真棒|收好|放回/.test(s)) {
+      art = '<path d="M40 14l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M31 40l6 6 13-14" fill="none" stroke="#5BB98A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else if (/清水|冲干净|冲水|水龙头|淋湿/.test(s)) {
+      art = '<path d="M22 22h22v12h-8v6" fill="none" stroke="#5B8DEF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M36 22v-6h10" fill="none" stroke="#5B8DEF" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M36 42c0 0-6 8-6 12a6 6 0 0 0 12 0c0-4-6-12-6-12z" fill="#7EC4FF"/>' +
+        '<circle cx="54" cy="50" r="6" fill="none" stroke="#7EC4FF" stroke-width="2.5"/><circle cx="62" cy="40" r="4" fill="none" stroke="#7EC4FF" stroke-width="2.5"/>';
+    } else if (/肥皂|泡泡/.test(s)) {
+      art = '<circle cx="30" cy="28" r="8" fill="#fff" stroke="#7EC4FF" stroke-width="2.5"/>' +
+        '<circle cx="50" cy="24" r="6" fill="#fff" stroke="#7EC4FF" stroke-width="2.5"/>' +
+        '<circle cx="42" cy="44" r="10" fill="#fff" stroke="#7EC4FF" stroke-width="2.5"/>' +
+        '<circle cx="58" cy="46" r="5" fill="#fff" stroke="#7EC4FF" stroke-width="2"/>' +
+        '<path d="M18 58c5-6 12-6 17 0M44 62c5-6 12-6 17 0" fill="none" stroke="#FF9A9E" stroke-width="3" stroke-linecap="round"/>';
+    } else if (/搓|手心|手背|手指/.test(s)) {
+      art = '<path d="M20 44c0-6 5-10 11-10h18a8 8 0 0 1 0 16H31c-6 0-11-2-11-6z" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
+        '<path d="M30 34V22a4 4 0 0 1 8 0v10M40 32V20a4 4 0 0 1 8 0v12M48 34V24a4 4 0 0 1 8 0v18" fill="none" stroke="#E0A93A" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M22 30l-5-5M58 20l5-5" stroke="#7EC4FF" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (/牙刷|刷牙|牙膏|牙/.test(s)) {
+      art = '<rect x="24" y="20" width="12" height="40" rx="5" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
+        '<rect x="20" y="14" width="20" height="10" rx="3" fill="#7EC4FF"/>' +
+        '<path d="M24 14v-3M30 14v-3M36 14v-3" stroke="#5B8DEF" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle cx="55" cy="30" r="7" fill="none" stroke="#7EC4FF" stroke-width="2.5"/><circle cx="62" cy="45" r="5" fill="none" stroke="#7EC4FF" stroke-width="2.5"/>';
+    } else if (/毛巾|擦干|擦脸|洗脸/.test(s)) {
+      art = '<rect x="18" y="24" width="44" height="30" rx="6" fill="#8FD8B5" stroke="#5BB98A" stroke-width="2.5"/>' +
+        '<path d="M22 32h36M22 44h36" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M58 18c0 0-4 5-4 7a4 4 0 0 0 8 0c0-2-4-7-4-7z" fill="#7EC4FF"/>';
+    } else if (/书包|背包|口袋|拉链|装进/.test(s)) {
+      art = '<path d="M30 28v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#E0A93A" stroke-width="3.5"/>' +
+        '<rect x="18" y="28" width="44" height="38" rx="9" fill="#FF9A9E" stroke="#E4757A" stroke-width="2.5"/>' +
+        '<rect x="26" y="42" width="28" height="16" rx="5" fill="#FFD964"/><path d="M31 50h18" stroke="#E0A93A" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (/床|躺|睡|被子|枕头|晚安/.test(s)) {
+      art = '<rect x="14" y="42" width="52" height="18" rx="5" fill="#7EC4FF" stroke="#5B8DEF" stroke-width="2.5"/>' +
+        '<rect x="18" y="34" width="16" height="10" rx="4" fill="#fff"/>' +
+        '<path d="M14 60v6M66 60v6" stroke="#5B8DEF" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<path d="M56 16a10 10 0 1 0 8 16 9 9 0 1 1-8-16z" fill="#FFD964"/>';
+    } else if (/碗|勺|饭|吃|一口/.test(s)) {
+      art = '<path d="M18 40h40a20 20 0 0 1-40 0z" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
+        '<path d="M14 40h48" stroke="#E0A93A" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M56 18l-12 22" stroke="#5B8DEF" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="58" cy="16" rx="5" ry="7" fill="#7EC4FF"/>';
+    } else if (/杯|漱口|喝/.test(s)) {
+      art = '<path d="M24 24h30v30a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8z" fill="#7EC4FF" stroke="#5B8DEF" stroke-width="2.5"/>' +
+        '<path d="M54 30h6a6 6 0 0 1 0 12h-6" fill="none" stroke="#5B8DEF" stroke-width="3"/>' +
+        '<path d="M32 18c0-3 3-4 3-7M44 18c0-3 3-4 3-7" fill="none" stroke="#E0A93A" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (/马桶|厕所|卫生间/.test(s)) {
+      art = '<rect x="22" y="18" width="26" height="20" rx="4" fill="#fff" stroke="#5B8DEF" stroke-width="2.5"/>' +
+        '<path d="M18 40h40v10a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12z" fill="#E8F2FF" stroke="#5B8DEF" stroke-width="2.5"/>' +
+        '<circle cx="54" cy="24" r="4" fill="#FFD964"/>';
+    } else if (/衣|袖|扣|穿|鞋|袜|搭扣/.test(s)) {
+      art = '<path d="M28 18l10-5 10 5 14 10-8 10-6-4v30H28V34l-6 4-8-10z" fill="#8FD8B5" stroke="#5BB98A" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M36 40h8M36 48h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (/门|钥匙|门口/.test(s)) {
+      art = '<rect x="22" y="14" width="36" height="52" rx="4" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
+        '<circle cx="50" cy="42" r="3.5" fill="#E0A93A"/><path d="M28 22h24" stroke="#fff" stroke-width="2"/>' +
+        '<path d="M62 54l6-6 4 4-6 6z" fill="#7EC4FF" stroke="#5B8DEF" stroke-width="2"/>';
+    } else if (/灯|调暗|关灯|开灯/.test(s)) {
+      art = '<circle cx="40" cy="34" r="15" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
+        '<path d="M33 52h14M35 58h10" stroke="#E0A93A" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M40 10v5M14 34h5M61 34h5M21 15l4 4M59 15l-4 4" stroke="#E0A93A" stroke-width="2.5" stroke-linecap="round"/>';
+    } else if (/等|排队|停|慢慢|看路|牵/.test(s)) {
+      art = '<circle cx="40" cy="40" r="22" fill="#fff" stroke="#E0A93A" stroke-width="3"/>' +
+        '<path d="M40 26v15l10 6" fill="none" stroke="#E0A93A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else if (/准备|拿|挤|拿来|需要|桌/.test(s)) {
+      art = '<path d="M20 34h40l-5 28H25z" fill="#FF9A9E" stroke="#E4757A" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<path d="M28 34c0-12 24-12 24 0" fill="none" stroke="#E4757A" stroke-width="3"/>' +
+        '<circle cx="34" cy="26" r="5" fill="#FFD964"/><circle cx="46" cy="24" r="6" fill="#7EC4FF"/>';
+    }
+    return art ? svgWrap(art) : '';
+  }
+  function stepArt(text, act, idx) {
+    // 优先按本步文字匹配；无匹配才回退活动名，最后按序号轮换童趣图形，避免每步重复同一张图
+    var fallback = [
+      '<circle cx="40" cy="36" r="14" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/><path d="M40 10v7M14 36h7M59 36h7M22 18l5 5M58 18l-5 5" stroke="#E0A93A" stroke-width="3" stroke-linecap="round"/>',
+      '<path d="M22 52a12 12 0 0 1 2-23 16 16 0 0 1 31-4 11 11 0 0 1 3 27z" fill="#fff" stroke="#5B8DEF" stroke-width="2.5" stroke-linejoin="round"/>',
+      '<path d="M40 16c12 14 20 22 20 32a20 20 0 0 1-40 0c0-10 8-18 20-32z" fill="#FF9A9E" stroke="#E4757A" stroke-width="2.5"/><path d="M32 50a8 8 0 0 0 8 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+      '<circle cx="40" cy="40" r="9" fill="#FF9A9E"/><path d="M40 16v14M40 50v14M16 40h14M50 40h14M23 23l10 10M47 47l10 10M57 23L47 33M33 47L23 57" stroke="#5BB98A" stroke-width="3.5" stroke-linecap="round"/>'
+    ];
+    return pickArt(String(text || '')) || pickArt(String(act || '')) || svgWrap(fallback[Math.abs(idx) % fallback.length]);
   }
 
   /* ---------- AI 生成 ---------- */
@@ -108,7 +211,7 @@
     out.hidden = false;
     out.innerHTML = '<p class="comp-dim">星语正在拆分步骤……</p>';
     var msgs = [
-      { role: 'system', content: '你是特教助手。把日常活动拆成孩子能一步步跟着做的视觉提示卡步骤，4-6 步，每步一句话、动宾结构、简单具体。只输出 JSON：{"title":"标题","steps":["步骤1","步骤2",...],"tip":"使用建议一句话"}' },
+      { role: 'system', content: '你是特教助手。把日常活动拆成孩子能一步步跟着做的视觉提示卡步骤，4-6 步，每步一句话、动宾结构、简单具体，写出具体动作和物品（如「打开水龙头」「拿好牙刷」），便于为每一步配图。只输出 JSON：{"title":"标题","steps":["步骤1","步骤2",...],"tip":"使用建议一句话"}' },
       { role: 'user', content: '活动：' + act }
     ];
     aiJSON(msgs, function (j) {
@@ -119,23 +222,97 @@
     });
   }
 
+  var currentVisual = null;
   function renderVisual(d, act) {
     var out = body.querySelector('#visualOut');
     if (!out) return;
+    currentVisual = { title: d.title || (act ? act + ' · 步骤图卡' : '步骤图卡'), steps: d.steps || [], act: act || '', tip: d.tip || '' };
     out.innerHTML =
-      '<div class="tk-paper" id="visualPaper">' +
-        '<div class="tk-paper-h"><span class="comp-badge">视觉提示卡' + (d.offline ? ' · 本地模板' : '') + '</span>' +
-          '<h4>' + esc(d.title || (act ? act + ' · 步骤图卡' : '步骤图卡')) + '</h4></div>' +
-        '<div class="tk-steps">' + (d.steps || []).map(function (s, i) {
-          return '<div class="tk-step"><i>' + (i + 1) + '</i><span>' + esc(s) + '</span><em>□ 完成</em></div>';
+      '<div class="tk-paper tk-vpaper" id="visualPaper">' +
+        '<div class="tk-paper-h"><span class="comp-badge">视觉提示卡' + (d.offline ? ' · 本地模板' : '') + ' · 每步配图</span>' +
+          '<h4>' + esc(currentVisual.title) + '</h4></div>' +
+        '<div class="tk-vgrid">' + (d.steps || []).map(function (s, i) {
+          return '<div class="tk-vcard">' +
+            '<div class="tk-vart" aria-hidden="true">' + stepArt(s, act, i) + '</div>' +
+            '<div class="tk-vfoot"><span class="tk-vnum">第 ' + (i + 1) + ' 步</span>' +
+              '<p class="tk-vtext">' + esc(s) + '</p>' +
+              '<em class="tk-vcheck">□ 完成</em></div>' +
+          '</div>';
         }).join('') + '</div>' +
         '<p class="tk-tip"><b>使用建议：</b>' + esc(d.tip || '') + '</p>' +
       '</div>' +
       '<div class="comp-actions">' +
         '<button class="comp-primary" data-act="print-visual" type="button">打印 / 存为 PDF</button>' +
+        '<button class="comp-ghost" data-act="save-visual-img" type="button">保存为图片</button>' +
         '<button class="comp-ghost" data-act="visual-again" type="button">再做一张</button>' +
       '</div>';
     if (window.__trust && window.__trust.decorate) window.__trust.decorate(out, { text: (d.title || '') + ' ' + (d.steps || []).join(' '), offline: !!d.offline });
+  }
+
+  /* 把整张视觉提示卡（含每步插画）导出为 PNG 图片，离线可用 */
+  function exportVisualPNG() {
+    var cur = currentVisual;
+    if (!cur || !cur.steps.length) return;
+    var W = 960, pad = 48, cardH = 190, gap = 20, cols = 2;
+    var rows = Math.ceil(cur.steps.length / cols);
+    var H = 150 + rows * (cardH + gap) + 80;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    if (!g) return;
+    g.fillStyle = '#FFFDF5'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#1F2547'; g.font = 'bold 36px "Microsoft YaHei", sans-serif';
+    g.fillText(cur.title, pad, 76);
+    g.fillStyle = '#8A8FA8'; g.font = '19px "Microsoft YaHei", sans-serif';
+    g.fillText('按顺序完成每一步，完成一步就打一个勾', pad, 114);
+    function roundRect(x, y, w, h, r) {
+      g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+      g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r);
+      g.arcTo(x, y, x + w, y, r); g.closePath();
+    }
+    function wrapText(text, x, y, maxW, lh, maxLines) {
+      var line = '', lines = [];
+      for (var i = 0; i < text.length; i++) {
+        var t = line + text[i];
+        if (g.measureText(t).width > maxW && line) { lines.push(line); line = text[i]; }
+        else line = t;
+      }
+      if (line) lines.push(line);
+      for (var j = 0; j < Math.min(lines.length, maxLines); j++) g.fillText(lines[j], x, y + j * lh);
+    }
+    var svgs = cur.steps.map(function (s, i) { return stepArt(s, cur.act, i); });
+    Promise.all(svgs.map(function (svg) {
+      return new Promise(function (res) {
+        var img = new Image();
+        img.onload = function () { res(img); };
+        img.onerror = function () { res(null); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    })).then(function (imgs) {
+      var cw = (W - pad * 2 - gap) / cols;
+      cur.steps.forEach(function (step, i) {
+        var col = i % cols, row = Math.floor(i / cols);
+        var x = pad + col * (cw + gap), y = 150 + row * (cardH + gap);
+        g.fillStyle = '#FAF7EE'; roundRect(x, y, cw, cardH, 16); g.fill();
+        g.strokeStyle = 'rgba(43,48,90,.15)'; g.lineWidth = 2; g.stroke();
+        if (imgs[i]) g.drawImage(imgs[i], x + 18, y + 38, 110, 110);
+        g.fillStyle = '#E0A93A'; g.beginPath(); g.arc(x + cw - 36, y + 34, 20, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center';
+        g.fillText(String(i + 1), x + cw - 36, y + 42); g.textAlign = 'left';
+        g.fillStyle = '#8A8FA8'; g.font = '15px "Microsoft YaHei", sans-serif';
+        g.fillText('第 ' + (i + 1) + ' 步', x + 146, y + 44);
+        g.fillStyle = '#2B3050'; g.font = 'bold 22px "Microsoft YaHei", sans-serif';
+        wrapText(step, x + 146, y + 84, cw - 170, 32, 3);
+        g.fillStyle = '#8A8FA8'; g.font = '17px "Microsoft YaHei", sans-serif';
+        g.fillText('□ 完成', x + 146, y + cardH - 26);
+      });
+      g.fillStyle = '#8A8FA8'; g.font = '15px "Microsoft YaHei", sans-serif';
+      g.fillText('星夜入眠 · 视觉提示卡（仅供参考，请结合孩子实际情况调整）', pad, H - 30);
+      var a = document.createElement('a');
+      a.download = '视觉提示卡-' + String(cur.act || '步骤').replace(/[\\/:*?"<>|]/g, '') + '.png';
+      a.href = c.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      if (typeof siteToast === 'function') siteToast('视觉提示卡图片已保存 ✦');
+    });
   }
 
   /* ---------- 行为记录（ABC） ---------- */
@@ -198,8 +375,11 @@
 
   /* ---------- Tab 渲染 ---------- */
   function paintTabs() {
-    body.querySelectorAll('.tk-tab').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+    // .tk-tabs 位于 #toolBody 之外，必须从 root 查询，否则初始写死的 .on 永远不会被移除
+    root.querySelectorAll('.tk-tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     var views = { story: '#tkStory', visual: '#tkVisual', abc: '#tkAbc', clinic: '#tkClinic' };
     Object.keys(views).forEach(function (k) {
@@ -226,6 +406,7 @@
     else if (act === 'gen-visual') genVisual();
     else if (act === 'print-story') printPaper('storyPaper');
     else if (act === 'print-visual') printPaper('visualPaper');
+    else if (act === 'save-visual-img') exportVisualPNG();
     else if (act === 'story-again' || act === 'visual-again') {
       var out = body.querySelector(act === 'story-again' ? '#storyOut' : '#visualOut');
       if (out) { out.hidden = false; }
