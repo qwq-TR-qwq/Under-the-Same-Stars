@@ -73,6 +73,27 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="步骤插画">' +
       '<rect x="2" y="2" width="76" height="76" rx="16" fill="#FFF4D2"/>' + inner + '</svg>';
   }
+  // 双手搓揉：两只完整的手（每只四指 + 拇指）交叠，配泡泡与动感线
+  function handsRubArt() {
+    function oneHand(side) {
+      var fill = side < 0 ? '#FFE49A' : '#FFD964';
+      var tx = side * 9, rot = side * 13;
+      var thumb = side < 0
+        ? '<rect x="22" y="42" width="12" height="5.4" rx="2.7" transform="rotate(-32 28 44.7)" fill="' + fill + '" stroke="#E0A93A" stroke-width="2"/>'
+        : '<rect x="46" y="42" width="12" height="5.4" rx="2.7" transform="rotate(32 52 44.7)" fill="' + fill + '" stroke="#E0A93A" stroke-width="2"/>';
+      return '<g transform="translate(' + tx + ',0) rotate(' + rot + ' 40 44)">' +
+        '<rect x="31" y="21" width="4.4" height="19" rx="2.2" fill="' + fill + '" stroke="#E0A93A" stroke-width="2"/>' +
+        '<rect x="36.6" y="18" width="4.4" height="22" rx="2.2" fill="' + fill + '" stroke="#E0A93A" stroke-width="2"/>' +
+        '<rect x="42.2" y="19" width="4.4" height="21" rx="2.2" fill="' + fill + '" stroke="#E0A93A" stroke-width="2"/>' +
+        '<rect x="47.8" y="23" width="4.4" height="17" rx="2.2" fill="' + fill + '" stroke="#E0A93A" stroke-width="2"/>' +
+        '<rect x="29" y="36" width="24" height="24" rx="10" fill="' + fill + '" stroke="#E0A93A" stroke-width="2.2"/>' +
+        thumb + '</g>';
+    }
+    return oneHand(-1) + oneHand(1) +
+      '<circle cx="15" cy="26" r="4.5" fill="#fff" stroke="#7EC4FF" stroke-width="2"/>' +
+      '<circle cx="65" cy="22" r="5.5" fill="#fff" stroke="#7EC4FF" stroke-width="2"/>' +
+      '<path d="M30 67q10 4 20 0" fill="none" stroke="#7EC4FF" stroke-width="2.5" stroke-linecap="round"/>';
+  }
   function pickArt(s) {
     var art = '';
     if (/完成|好啦|结束|检查|打勾|真棒|收好|放回/.test(s)) {
@@ -90,9 +111,7 @@
         '<circle cx="58" cy="46" r="5" fill="#fff" stroke="#7EC4FF" stroke-width="2"/>' +
         '<path d="M18 58c5-6 12-6 17 0M44 62c5-6 12-6 17 0" fill="none" stroke="#FF9A9E" stroke-width="3" stroke-linecap="round"/>';
     } else if (/搓|手心|手背|手指/.test(s)) {
-      art = '<path d="M20 44c0-6 5-10 11-10h18a8 8 0 0 1 0 16H31c-6 0-11-2-11-6z" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
-        '<path d="M30 34V22a4 4 0 0 1 8 0v10M40 32V20a4 4 0 0 1 8 0v12M48 34V24a4 4 0 0 1 8 0v18" fill="none" stroke="#E0A93A" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<path d="M22 30l-5-5M58 20l5-5" stroke="#7EC4FF" stroke-width="2.5" stroke-linecap="round"/>';
+      art = handsRubArt();
     } else if (/牙刷|刷牙|牙膏|牙/.test(s)) {
       art = '<rect x="24" y="20" width="12" height="40" rx="5" fill="#FFD964" stroke="#E0A93A" stroke-width="2.5"/>' +
         '<rect x="20" y="14" width="20" height="10" rx="3" fill="#7EC4FF"/>' +
