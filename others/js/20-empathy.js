@@ -28,9 +28,15 @@
     if (overlay) {
       overlay.classList.add('on');
       overlay.setAttribute('aria-hidden', 'false');
-      if (window.__motion && window.__motion.isOff && window.__motion.isOff()) {
-        var stage = overlay.querySelector('.sense-stage');
-        if (stage) stage.style.display = 'none';
+      document.body.style.overflow = 'hidden';
+      var sim = document.getElementById('senseSim');
+      var more = document.getElementById('senseMore');
+      if (sim) sim.hidden = true;
+      if (more) more.textContent = '体验闪烁与噪声模拟';
+      // 与科普第二个视频同源：75 秒「自闭症儿童眼中的世界」短片
+      var v = document.getElementById('senseVideo');
+      if (v) {
+        try { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
       }
     }
   }

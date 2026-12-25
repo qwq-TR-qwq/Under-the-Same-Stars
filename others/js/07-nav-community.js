@@ -313,14 +313,43 @@ function senseStopSound(){
   var sb = document.getElementById('senseSound');
   if(sb) sb.textContent = '开启模拟声音';
 }
+function senseStopVideo(){
+  var v = document.getElementById('senseVideo');
+  if(v){ try{ v.pause(); }catch(err){} }
+}
+function senseCloseOverlay(){
+  if(!senseOverlay) return;
+  senseOverlay.classList.remove('on');
+  senseOverlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  senseStopSound();
+  senseStopVideo();
+  var sim = document.getElementById('senseSim');
+  var more = document.getElementById('senseMore');
+  if(sim) sim.hidden = true;
+  if(more) more.textContent = '体验闪烁与噪声模拟';
+}
 // 感官体验入口已收敛到「共情体验」板块（20-empathy.js 的 data-act="open-sense"）
 var senseClose = document.getElementById('senseClose');
-if(senseClose){
-  senseClose.addEventListener('click', function(){
-    if(!senseOverlay) return;
-    senseOverlay.classList.remove('on');
-    document.body.style.overflow = '';
-    senseStopSound();
+if(senseClose){ senseClose.addEventListener('click', senseCloseOverlay, false); }
+var senseMore = document.getElementById('senseMore');
+if(senseMore){
+  senseMore.addEventListener('click', function(){
+    var sim = document.getElementById('senseSim');
+    if(!sim) return;
+    var willOpen = sim.hidden;
+    sim.hidden = !willOpen;
+    senseMore.textContent = willOpen ? '收起闪烁与噪声模拟' : '体验闪烁与噪声模拟';
+    if(willOpen){
+      senseStopVideo();
+      senseStopSound();
+      if(window.__motion && window.__motion.isOff && window.__motion.isOff()){
+        var stage = sim.querySelector('.sense-stage');
+        if(stage) stage.style.display = 'none';
+      }
+    } else {
+      senseStopSound();
+    }
   }, false);
 }
 var senseSound = document.getElementById('senseSound');
@@ -347,9 +376,7 @@ if(senseSound){
 // Esc 退出体验
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && senseOverlay && senseOverlay.classList.contains('on')){
-    senseOverlay.classList.remove('on');
-    document.body.style.overflow = '';
-    senseStopSound();
+    senseCloseOverlay();
   }
 }, false);
 
