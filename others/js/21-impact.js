@@ -13,19 +13,23 @@
   var body = root.querySelector('#impactBody');
   if (!body) return;
 
-  var PROV = [
-    ['北京', 'https://www.bdpf.org.cn/'], ['天津', 'https://www.tjdpf.org.cn/'], ['河北', 'https://www.hebeidpf.org.cn/'],
-    ['山西', 'https://www.sxdpf.org.cn/'], ['内蒙古', 'https://www.nmgdpf.org.cn/'], ['辽宁', 'https://www.lndpf.org.cn/'],
-    ['吉林', 'https://www.jldpf.org.cn/'], ['黑龙江', 'https://www.hljdpf.org.cn/'], ['上海', 'https://shdpf.org.cn/'],
-    ['江苏', 'https://www.jsscl.org.cn/'], ['浙江', 'https://www.zjdpf.org.cn/'], ['安徽', 'https://www.ahdpf.org.cn/'],
-    ['福建', 'https://www.fjdpf.org.cn/'], ['江西', 'https://www.jxdpf.org.cn/'], ['山东', 'https://www.sddpf.org.cn/'],
-    ['河南', 'https://www.hndpf.org.cn/'], ['湖北', 'https://www.hbdpf.org.cn/'], ['湖南', 'https://www.hndpf.org.cn/'],
-    ['广东', 'https://www.gddpf.org.cn/'], ['广西', 'https://www.gxdpf.org.cn/'], ['海南', 'https://www.hndpf.org.cn/'],
-    ['重庆', 'https://www.cqdpf.org.cn/'], ['四川', 'https://www.scdpf.org.cn/'], ['贵州', 'https://www.gzdpf.org.cn/'],
-    ['云南', 'https://www.yncl.org.cn/'], ['西藏', 'https://www.xzdpf.org.cn/'], ['陕西', 'https://www.sxdpf.org.cn/'],
-    ['甘肃', 'https://www.gsdpf.org.cn/'], ['青海', 'https://www.qhdpf.org.cn/'], ['宁夏', 'https://www.nxdpf.org.cn/'],
-    ['新疆', 'https://www.xjdpf.org.cn/']
+  // 省残联官网统一复用 08-policy.js 已核验的 PROV 表（部分官网仅支持 http，如四川 scdpf.org.cn）；
+  // 内嵌表仅作加载顺序异常时的兜底，与 08-policy.js 的 cu 字段保持一致。
+  var FALLBACK_PROV = [
+    ['北京', 'https://www.bdpf.org.cn/'], ['天津', 'http://www.tjdpf.org.cn/'], ['上海', 'https://shdpf.org.cn/'],
+    ['重庆', 'https://www.cqdpf.org.cn/'], ['安徽', 'https://www.ahdpf.org.cn/'], ['福建', 'https://www.1203.org/'],
+    ['甘肃', 'https://www.gsdpf.org.cn/'], ['广东', 'https://www.gddpf.org.cn/'], ['广西', 'http://www.gxdpf.org.cn/'],
+    ['贵州', 'http://www.gzsdpf.org.cn/'], ['海南', 'https://www.hidpf.org.cn/'], ['河北', 'https://www.hebcl.org.cn/'],
+    ['黑龙江', 'https://www.hljcl.org.cn/'], ['河南', 'http://henancjr.org.cn/'], ['湖北', 'http://www.hbdpf.org.cn/'],
+    ['湖南', 'https://www.hndpf.org/'], ['江苏', 'https://www.jscl.gov.cn/'], ['江西', 'https://www.jxdpf.gov.cn/'],
+    ['吉林', 'http://www.jldpf.org.cn/'], ['辽宁', 'https://www.lncl.org.cn/'], ['内蒙古', 'https://www.nmgcl.org.cn/'],
+    ['宁夏', 'https://www.ndpf.org.cn/'], ['青海', 'https://www.qhcl.org.cn/'], ['山东', 'http://www.sddpf.org.cn/'],
+    ['山西', 'https://www.sxdpf.org.cn/'], ['陕西', 'http://www.sndpf.cn/'], ['四川', 'http://www.scdpf.org.cn/'],
+    ['新疆', 'https://www.xjdpf.org.cn/'], ['西藏', 'https://dpf.xzdw.gov.cn/'], ['云南', 'https://www.yncl.org.cn/'],
+    ['浙江', 'https://www.zjdpf.org.cn/']
   ];
+  var POLICY_PROV = (window.__policy && window.__policy.PROV) ? window.__policy.PROV : null;
+  var PROV = POLICY_PROV ? POLICY_PROV.map(function (p) { return [p.k, p.cu]; }) : FALLBACK_PROV;
 
   var CASES = [
     { t: '从"不说话"到"指给我看"', d: '一位家长在计划里把目标缩到最小——"每天指着图片说出想要的东西"。两周后，孩子第一次主动拉着她的手，指向水杯。改变往往不是学会很多，而是打开一扇门。', tag: '沟通' },

@@ -4,20 +4,21 @@
  */
 const APP='http://127.0.0.1:8643/index.html';
 const http=require('http'); const {spawn}=require('child_process');
-const edge=spawn('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',['--headless=new','--remote-debugging-port=9228','--no-first-run','about:blank']);
+const edge=spawn('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',['--headless=new','--remote-debugging-port=9228','--no-first-run','--disable-gpu','--user-data-dir='+process.env.TEMP+'\\edge_pvd_'+Date.now(),'about:blank']);
 function findWs(){return new Promise((res,rej)=>{http.get({host:'127.0.0.1',port:9228,path:'/json/list'},r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>{try{const t=JSON.parse(d).find(x=>x.type==='page');t?res(t.webSocketDebuggerUrl):rej('no page')}catch(e){rej(e)}});}).on('error',rej);});}
 (async()=>{
   for(let i=0;i<20;i++){try{await findWs();break;}catch(e){await new Promise(r=>setTimeout(r,300));}}
   const ws=new WebSocket(await findWs());await new Promise(r=>{ws.onopen=r;});let id=0;const cbs={};
-  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&cbs[d.id])cbs[d.id](d);};
+  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&cbs[d.id])cbs[d.id](d);if(d.method==='Runtime.exceptionThrown')console.log('JS_EXC:',JSON.stringify(d.params.exceptionDetails.exception&&d.params.exceptionDetails.exception.description||d.params.exceptionDetails.text));};
   function send(method,params){return new Promise(res=>{id++;cbs[id]=res;ws.send(JSON.stringify({id,method,params:params||{}}));});}
   async function evalJS(expr){const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true});if(r.result&&r.result.exceptionDetails)return 'EXCEPTION';return r.result&&r.result.result?r.result.result.value:undefined;}
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   let pass=0, fail=0;
   function check(name, ok, detail){ if(ok){pass++;console.log('  PASS '+name);}else{fail++;console.log('  FAIL '+name+(detail?' :: '+JSON.stringify(detail):''));} }
   await send('Page.enable');await send('Runtime.enable');
-  await send('Page.navigate',{url:APP});await sleep(2200);
+  await send('Page.navigate',{url:APP});await sleep(6000);
 
+  console.log('DEBUG_PAGE:', await evalJS(`JSON.stringify({href:location.href,title:document.title,scripts:document.scripts.length,profile:typeof window.__profile,policy:typeof window.__policy,impact:typeof window.__impact})`));
   console.log('\n=== 造两版有差异的快照 ===');
   await evalJS(`switchView('growth');window.__profile.clear();window.__profile.clearHistory();'ok'`);await sleep(150);
   const seeded = await evalJS(`(function(){
@@ -32,7 +33,7 @@ function findWs(){return new Promise((res,rej)=>{http.get({host:'127.0.0.1',port
   check('历史快照 2 条', seeded === 2, seeded);
 
   console.log('\n=== 打开查看画像，选第 2 次 ===');
-  await evalJS(`window.__profile.openView('view');'ok'`);await sleep(150);
+  console.log('DEBUG_OPEN:', await evalJS(`(function(){try{window.__profile.openView('view');return 'OK '+JSON.stringify((document.getElementById('pfvLayer')||{}).innerHTML.slice(0,160));}catch(e){return 'ERR '+e.stack;}})()`));await sleep(150);
   await evalJS(`document.querySelector('#pfvLayer [data-pfv="sel"][data-i="1"]').click();'ok'`);await sleep(150);
   const r1 = await evalJS(`(function(){var p=document.querySelector('#pfvLayer .pfv-paper');return {lead:p.textContent,hasNew:!!p.querySelector('.pfv-new'),hasChg:!!p.querySelector('.pfv-chg'),newCount:p.querySelectorAll('.pfv-new').length,chgCount:p.querySelectorAll('.pfv-chg').length};})()`);
   check('出现对比说明（含上一版日期与计数）', /与上一版（第 1 次/.test(r1.lead) && /新增 1 项/.test(r1.lead) && /有更新 3 项/.test(r1.lead), r1);

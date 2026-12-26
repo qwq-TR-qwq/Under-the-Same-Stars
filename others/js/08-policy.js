@@ -41,6 +41,8 @@
     {k:'云南',l:'Y',m:1,cn:'云南省残疾人联合会',cu:'https://www.yncl.org.cn/',gn:'云南省人民政府',gu:'https://www.yn.gov.cn/'},
     {k:'浙江',l:'Z',m:1,cn:'浙江省残疾人联合会',cu:'https://www.zjdpf.org.cn/',gn:'浙江省人民政府',gu:'https://www.zj.gov.cn/'},
   ];
+  // 与成效透明（21-impact.js）共享核验过的省残联/政府门户地址，避免两处维护漂移
+  window.__policy = { PROV: PROV };
 
   var CITY = {
     '安徽':['合肥市|https://www.hefei.gov.cn/','芜湖市|https://www.wuhu.gov.cn/','蚌埠市|https://www.bengbu.gov.cn/','淮南市|https://www.huainan.gov.cn/','马鞍山市|https://www.mas.gov.cn/','淮北市|https://www.huaibei.gov.cn/','铜陵市|https://www.tl.gov.cn/','安庆市|https://www.anqing.gov.cn/','黄山市|','滁州市|https://www.chuzhou.gov.cn/','阜阳市|','宿州市|','六安市|https://www.luan.gov.cn/','亳州市|https://www.bozhou.gov.cn/','池州市|https://www.chizhou.gov.cn/','宣城市|https://www.xuancheng.gov.cn/'],
