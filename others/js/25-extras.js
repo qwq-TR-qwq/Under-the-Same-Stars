@@ -124,14 +124,58 @@
     return h.join('');
   }
 
+  /* 本地兜底回顾：只依据客观统计，不编造、不夸大、不承诺疗效 */
+  function localInsight(s){
+    var checks = s ? (s.checks || 0) : 0;
+    var versions = (s && s.planHistory) ? s.planHistory.length : 0;
+    var micro = s ? (s.microDone || 0) : 0;
+    var events = (s && s.timeline) ? s.timeline.length : 0;
+    var parts = [];
+    if(checks > 0) parts.push('累计打卡 ' + checks + ' 次');
+    if(versions > 0) parts.push('陪伴计划迭代了 ' + versions + ' 版');
+    if(micro > 0) parts.push('完成 ' + micro + ' 件微行动');
+    if(events > 0) parts.push('留下 ' + events + ' 条成长记录');
+    var lead = parts.length ? parts.join('、') + '，' : '记录刚刚开始，';
+    var advice;
+    if(checks === 0) advice = '下周不妨先选一天完成一次简短打卡，从最容易的一件小事开始。';
+    else if(versions < 2) advice = '下周继续保持每天的小打卡，再积累一版计划，就能看到坚持的变化。';
+    else advice = '下周沿用最顺手的那件小事，保持稳定节奏就好，不必追求更多。';
+    return lead + advice;
+  }
+
+  function showInsight(note, fromAI, reason){
+    var box = document.getElementById('exAiNote'); if(!box) return;
+    var tip = fromAI ? '' : '<p class="muted">本地统计回顾' +
+      (reason ? '（AI 暂不可用：' + esc(String(reason).slice(0, 28)) + '）' : '（当前未接入 AI）') +
+      '，客观统计仍准。</p>';
+    box.innerHTML = '<p>' + esc(note) + '</p>' + tip;
+  }
+
   function aiInsight(){
     var box = document.getElementById('exAiNote'); if(!box) return;
+    var s = snap(), fallback = localInsight(s);
+    if(!(window.__aiReady && window.__aiReady()) || !window.__aiJSON){
+      showInsight(fallback, false, '');
+      return;
+    }
     box.innerHTML = '<p class="muted">正在整理这段时间的记录…</p>';
-    if(!window.__aiJSON){ box.innerHTML='<p class="muted">当前未接入 AI，已为你保留客观统计。</p>'; return; }
-    var s = snap(), brief = {checks:s?s.checks:0, versions:s?s.planHistory.length:0, micro:s?s.microDone:0, events:(s?s.timeline:[]).slice(0,8).map(function(e){return e.text;})};
-    window.__aiJSON([{role:'system',content:'你是公益陪伴助手。根据家庭这段时间的打卡与记录，用 80 字以内写一句温和的回顾与一个下周可坚持的小建议。不夸大、不承诺疗效、不用 markdown，只输出 {"note":"..."}。'},{role:'user',content:JSON.stringify(brief)}], function(j){
-      if(j && j.note) box.innerHTML = '<p>'+esc(j.note)+'</p>';
-      else box.innerHTML = '<p class="muted">暂时没能生成回顾，客观统计仍在。</p>';
+    var tl = (s && s.timeline) ? s.timeline : [];
+    var brief = {
+      checks: s ? (s.checks || 0) : 0,
+      versions: (s && s.planHistory) ? s.planHistory.length : 0,
+      micro: s ? (s.microDone || 0) : 0,
+      events: tl.slice(0, 8).map(function(e){ return e.text; })
+    };
+    var settled = false;
+    function finish(note, fromAI, reason){
+      if(settled) return; settled = true;
+      clearTimeout(timer);
+      showInsight(note, fromAI, reason);
+    }
+    var timer = setTimeout(function(){ finish(fallback, false, '请求超时'); }, 25000);
+    window.__aiJSON([{role:'system',content:'你是公益陪伴助手。根据家庭这段时间的打卡与记录，用 80 字以内写一句温和的回顾与一个下周可坚持的小建议。不夸大、不承诺疗效、不用 markdown，只输出 {"note":"..."}。'},{role:'user',content:JSON.stringify(brief)}], function(j, reason){
+      if(j && j.note) finish(j.note, true);
+      else finish(fallback, false, reason || '返回为空');
     });
   }
 
@@ -196,7 +240,7 @@
 
   window.__extras = {
     dl: dl, shell: shell, esc: esc, stamp: stamp, snap: snap,
-    exportOne: exportOne, insightHTML: insightHTML, aiInsight: aiInsight,
+    exportOne: exportOne, insightHTML: insightHTML, aiInsight: aiInsight, localInsight: localInsight,
     demoSteps: demoSteps, renderArchive: renderArchive, T: T
   };
   renderArchive();
